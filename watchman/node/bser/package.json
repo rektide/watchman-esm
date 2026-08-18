@@ -1,5 +1,5 @@
 {
-  "name": "bser",
+  "name": "@superbfowle/bser-esm",
   "version": "3.0.0",
   "description": "JavaScript implementation of the BSER Binary Serialization",
   "type": "module",

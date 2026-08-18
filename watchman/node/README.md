@@ -1,6 +1,6 @@
-# fb-watchman
+# @superbfowle/fb-watchman-esm
 
-`fb-watchman` is a filesystem watcher that uses the
+`@superbfowle/fb-watchman-esm` is a filesystem watcher that uses the
 [Watchman](https://facebook.github.io/watchman/) file watching service from
 Facebook.
 
@@ -22,7 +22,7 @@ module.
 Then simply:
 
 ```
-$ npm install fb-watchman
+$ npm install @superbfowle/fb-watchman-esm
 ```
 
 ## Key Concepts

@@ -108,7 +108,7 @@ print res
 In _node_:
 
 ```js
-import {Client} from 'fb-watchman';
+import {Client} from '@superbfowle/fb-watchman-esm';
 const client = new Client();
 client.capabilityCheck({optional:['a'], required:['term-match']},
     function (error, resp) {

@@ -6,7 +6,7 @@
  */
 
 var assert = require('assert');
-var watchman = require('fb-watchman');
+var watchman = require('@superbfowle/fb-watchman-esm');
 var client = new watchman.Client();
 
 var t = setTimeout(function () {

@@ -14,11 +14,13 @@ For more details about the serialization scheme see
 As of version 3.0.0 this package is ESM only (`"type": "module"`).
 It has no dependencies and requires Node.js >= 20.19; CommonJS consumers can
 still load it with `require()` thanks to `require(esm)` support in Node.js.
+It is published as `@superbfowle/bser-esm`.
+It is published as `@superbfowle/bser-esm`.
 
 ## API
 
 ```js
-import * as bser from 'bser';
+import * as bser from '@superbfowle/bser-esm';
 ```
 
 ### bser.loadFromBuffer
@@ -55,7 +57,7 @@ You may incrementally append data to this object and it will emit the
 decoded values via its `value` event.
 
 ```js
-import {BunserBuf} from 'bser';
+import {BunserBuf} from '@superbfowle/bser-esm';
 
 const bunser = new BunserBuf();
 
@@ -75,7 +77,7 @@ bunser.append(buf);
 Read BSER from socket:
 
 ```js
-import {BunserBuf} from 'bser';
+import {BunserBuf} from '@superbfowle/bser-esm';
 import net from 'node:net';
 
 const bunser = new BunserBuf();

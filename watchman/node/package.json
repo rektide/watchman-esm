@@ -1,5 +1,5 @@
 {
-  "name": "fb-watchman",
+  "name": "@superbfowle/fb-watchman-esm",
   "version": "3.0.0",
   "description": "Bindings for the Watchman file watching service",
   "type": "module",
@@ -38,6 +38,6 @@
     "index.js"
   ],
   "dependencies": {
-    "bser": "^3.0.0"
+    "@superbfowle/bser-esm": "^3.0.0"
   }
 }

@@ -8,7 +8,7 @@
  * @flow
  */
 
-import {BunserBuf, dumpToBuffer} from 'bser';
+import {BunserBuf, dumpToBuffer} from '@superbfowle/bser-esm';
 import {spawn} from 'node:child_process';
 import {EventEmitter} from 'node:events';
 import net from 'node:net';

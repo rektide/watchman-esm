@@ -7,22 +7,22 @@ sidebar_position: 6
 To install the nodejs client:
 
 ```bash
-$ npm install fb-watchman
+$ npm install @superbfowle/fb-watchman-esm
 ```
 
 and to import it and create a client instance:
 
 ```js
-import {Client} from 'fb-watchman';
+import {Client} from '@superbfowle/fb-watchman-esm';
 const client = new Client();
 ```
 
-`fb-watchman` 3.0.0 and later are ESM only. CommonJS consumers can still
+`@superbfowle/fb-watchman-esm` 3.0.0 and later are ESM only. CommonJS consumers can still
 load them with `require()` on Node.js >= 20.19 via the `require(esm)`
 mechanism.
 
 This documentation assumes that you are using the latest available version of
-the `fb-watchman` package published to the npm repository.
+the `@superbfowle/fb-watchman-esm` package published to the npm repository.
 
 ## Checking for watchman availability
 
@@ -35,7 +35,7 @@ The `capabilityCheck` method issues a [version](cmd/version.md) command to query
 the capabilities of the server.
 
 ```js
-import {Client} from 'fb-watchman';
+import {Client} from '@superbfowle/fb-watchman-esm';
 const client = new Client();
 client.capabilityCheck({optional:[], required:['relative_root']},
   function (error, resp) {
@@ -58,7 +58,7 @@ You can repeatedly ask to watch the same directory without error; watchman will
 re-use an existing watch.
 
 ```js
-import {Client} from 'fb-watchman';
+import {Client} from '@superbfowle/fb-watchman-esm';
 const client = new Client();
 
 const dir_of_interest = "/some/path";

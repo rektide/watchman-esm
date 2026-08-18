@@ -94,26 +94,33 @@ class NodeTestCase(WatchmanTestCase.TempDirPerTestMixin, unittest.TestCase):
         # pyrefly: ignore [bad-argument-type]
         subprocess.check_call(install_args, cwd=bser_dir, env=env)
 
-        # ESM resolution ignores NODE_PATH, so make both packages
-        # resolvable through a node_modules directory for the
-        # `import ... from 'bser'` in the ESM fb-watchman module
-        node_modules = os.path.join(env["TMPDIR"], "node_modules")
-        os.makedirs(node_modules, exist_ok=True)
-        for pkg in ("fb-watchman", "bser"):
-            link = os.path.join(node_modules, pkg)
-            target = node_dir if pkg == "fb-watchman" else bser_dir
+        # NODE_PATH cannot resolve scoped package names, and ESM
+        # resolution ignores NODE_PATH entirely, so link both packages
+        # into a node_modules directory and run the test scripts from
+        # that same temporary directory
+        scoped = os.path.join(env["TMPDIR"], "node_modules", "@superbfowle")
+        os.makedirs(scoped, exist_ok=True)
+        for pkg, target in (
+            ("fb-watchman-esm", node_dir),
+            ("bser-esm", bser_dir),
+        ):
+            link = os.path.join(scoped, pkg)
             if not os.path.exists(link):
                 os.symlink(target, link)
+
+        # Node resolves packages relative to the script's own path, so
+        # copy the test script next to the node_modules dir we set up
+        orig_args = self.getCommandArgs()
+        test_js = os.path.join(env["TMPDIR"], os.path.basename(orig_args[1]))
+        shutil.copyfile(orig_args[1], test_js)
 
         # pyrefly: ignore [unsupported-operation]
         env["TMP"] = env["TMPDIR"]
         # pyrefly: ignore [unsupported-operation]
         env["TEMP"] = env["TMPDIR"]
         env["IN_PYTHON_HARNESS"] = "1"
-        env["NODE_PATH"] = "%s:%s" % (node_dir, env["TMPDIR"])
         proc = subprocess.Popen(
-            # pyre-fixme[16]: `NodeTestCase` has no attribute `getCommandArgs`.
-            self.getCommandArgs(),
+            [orig_args[0], test_js],
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
