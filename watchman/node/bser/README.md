@@ -11,10 +11,14 @@ system filename storage.
 For more details about the serialization scheme see
 [Watchman's docs](https://facebook.github.io/watchman/docs/bser.html).
 
+As of version 3.0.0 this package is ESM only (`"type": "module"`).
+It has no dependencies and requires Node.js >= 20.19; CommonJS consumers can
+still load it with `require()` thanks to `require(esm)` support in Node.js.
+
 ## API
 
 ```js
-var bser = require('bser');
+import * as bser from 'bser';
 ```
 
 ### bser.loadFromBuffer
@@ -24,7 +28,7 @@ decodes a single value and returns it.  Throws an error if the
 input is invalid.
 
 ```js
-var obj = bser.loadFromBuffer(buf);
+const obj = bser.loadFromBuffer(buf);
 ```
 
 ### bser.dumpToBuffer
@@ -32,9 +36,17 @@ var obj = bser.loadFromBuffer(buf);
 Synchronously encodes a value as BSER.
 
 ```js
-var encoded = bser.dumpToBuffer(['hello']);
+const encoded = bser.dumpToBuffer(['hello']);
 console.log(bser.loadFromBuffer(encoded)); // ['hello']
 ```
+
+### Integer handling
+
+`BigInt` values are encoded as BSER int64.  On decode, int64 values
+that fit exactly in a JS number (within `Number.MAX_SAFE_INTEGER`)
+are returned as numbers; anything larger (or smaller) is returned as
+a `BigInt`.  In versions prior to 3.0.0, `node-int64` objects were
+used for the out-of-range case.
 
 ### BunserBuf
 
@@ -43,9 +55,11 @@ You may incrementally append data to this object and it will emit the
 decoded values via its `value` event.
 
 ```js
-var bunser = new bser.BunserBuf();
+import {BunserBuf} from 'bser';
 
-bunser.on('value', function(obj) {
+const bunser = new BunserBuf();
+
+bunser.on('value', obj => {
   console.log(obj);
 });
 ```
@@ -61,15 +75,18 @@ bunser.append(buf);
 Read BSER from socket:
 
 ```js
-var bunser = new bser.BunserBuf();
+import {BunserBuf} from 'bser';
+import net from 'node:net';
 
-bunser.on('value', function(obj) {
+const bunser = new BunserBuf();
+
+bunser.on('value', obj => {
   console.log('data from socket', obj);
 });
 
-var socket = net.connect('/socket');
+const socket = net.connect('/socket');
 
-socket.on('data', function(buf) {
+socket.on('data', buf => {
   bunser.append(buf);
 });
 ```

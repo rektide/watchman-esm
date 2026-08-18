@@ -5,37 +5,37 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-var assert = require('assert');
-var bser = require('../');
-var Int64 = require('node-int64');
+import assert from 'node:assert/strict';
+import {Accumulator, dumpToBuffer, loadFromBuffer} from '../index.js';
 
 // This is a hard-coded template representation from the C test suite
-var template =  "\x00\x01\x03\x28" +
-                "\x0b\x00\x03\x02\x02\x03\x04\x6e\x61\x6d\x65\x02" +
-                "\x03\x03\x61\x67\x65\x03\x03\x02\x03\x04\x66\x72" +
-                "\x65\x64\x03\x14\x02\x03\x04\x70\x65\x74\x65\x03" +
-                "\x1e\x0c\x03\x19" ;
+const template =
+  '\x00\x01\x03\x28' +
+  '\x0b\x00\x03\x02\x02\x03\x04\x6e\x61\x6d\x65\x02' +
+  '\x03\x03\x61\x67\x65\x03\x03\x02\x03\x04\x66\x72' +
+  '\x65\x64\x03\x14\x02\x03\x04\x70\x65\x74\x65\x03' +
+  '\x1e\x0c\x03\x19';
 
-var val = bser.loadFromBuffer(template);
+const val = loadFromBuffer(template);
 assert.deepStrictEqual(val, [
-  {"name": "fred", "age": 20},
-  {"name": "pete", "age": 30},
-  {"age": 25}
+  {name: 'fred', age: 20},
+  {name: 'pete', age: 30},
+  {age: 25},
 ]);
 
 function roundtrip(val) {
-  var encoded = bser.dumpToBuffer(val);
-  var decoded = bser.loadFromBuffer(encoded);
+  const encoded = dumpToBuffer(val);
+  const decoded = loadFromBuffer(encoded);
   assert.deepStrictEqual(decoded, val);
 }
 
-var values_to_test = [
+const values_to_test = [
   1,
-  "hello",
+  'hello',
   1.5,
   false,
   true,
-  new Int64('0x0123456789abcdef'),
+  0x0123456789abcdefn,
   127,
   128,
   129,
@@ -48,23 +48,37 @@ var values_to_test = [
   2147483647,
   2147483648,
   2147483649,
+  9223372036854775807n,
+  -9223372036854775808n,
   null,
   [1, 2, 3],
-  {foo: "bar"},
-  {nested: {struct: "hello", list: [true, false, 1, "string"]}}
+  {foo: 'bar'},
+  {nested: {struct: 'hello', list: [true, false, 1, 'string']}},
 ];
 
-for (var i = 0; i < values_to_test.length; ++i) {
-  roundtrip(values_to_test[i]);
+for (const value of values_to_test) {
+  roundtrip(value);
 }
 roundtrip(values_to_test);
 
+// int64 values within the safe integer range decode as numbers
+assert.deepStrictEqual(
+  loadFromBuffer(dumpToBuffer(9007199254740991)),
+  9007199254740991,
+);
+
+// int64 values beyond the safe integer range decode as BigInt
+assert.deepStrictEqual(
+  loadFromBuffer(dumpToBuffer(0x0123456789abcdefn)),
+  0x0123456789abcdefn,
+);
+
 // Verify Accumulator edge cases
-var acc = new bser.Accumulator(8);
-acc.append("hello");
+const acc = new Accumulator(8);
+acc.append('hello');
 assert.equal(acc.readAvail(), 5);
 assert.equal(acc.readOffset, 0);
-assert.equal(acc.readString(3), "hel");
+assert.equal(acc.readString(3), 'hel');
 assert.equal(acc.readOffset, 3);
 assert.equal(acc.readAvail(), 2);
 assert.equal(acc.writeAvail(), 3);
@@ -77,17 +91,18 @@ assert.equal(acc.writeAvail(), 6, '2 left to read out of 8 total space');
 assert.equal(acc.peekString(2), 'lo', 'have the correct remainder');
 
 // Don't include keys that have undefined values
-var res = bser.dumpToBuffer({expression: undefined});
-assert.deepStrictEqual(bser.loadFromBuffer(res), {});
+const res = dumpToBuffer({expression: undefined});
+assert.deepStrictEqual(loadFromBuffer(res), {});
 
 // Dump numbers without fraction to integers
-var buffer;
-buffer = bser.dumpToBuffer(1);
-assert.equal(buffer.toString('hex'), "000105020000000301");
-buffer = bser.dumpToBuffer(1.0);
-assert.equal(buffer.toString('hex'), "000105020000000301");
+let buffer;
+buffer = dumpToBuffer(1);
+assert.equal(buffer.toString('hex'), '000105020000000301');
+buffer = dumpToBuffer(1.0);
+assert.equal(buffer.toString('hex'), '000105020000000301');
 
 // Dump numbers with fraction to double
-buffer = bser.dumpToBuffer(1.1);
-assert.equal(buffer.toString('hex'), "00010509000000079a9999999999f13f");
+buffer = dumpToBuffer(1.1);
+assert.equal(buffer.toString('hex'), '00010509000000079a9999999999f13f');
 
+console.log('bser tests passed');
