@@ -8,12 +8,10 @@
  * @flow
  */
 
-'use strict';
-
-const bser = require('bser');
-const childProcess = require('child_process');
-const {EventEmitter} = require('events');
-const net = require('net');
+import {BunserBuf, dumpToBuffer} from 'bser';
+import {spawn} from 'node:child_process';
+import {EventEmitter} from 'node:events';
+import net from 'node:net';
 
 // We'll emit the responses to these when they get sent down to us
 const unilateralTags = ['subscription', 'log'];
@@ -85,7 +83,7 @@ class Client extends EventEmitter {
     }
 
     if (this.socket) {
-      this.socket.write(bser.dumpToBuffer(this.currentCommand.cmd));
+      this.socket.write(dumpToBuffer(this.currentCommand.cmd));
     } else {
       this.emit(
         'error',
@@ -116,7 +114,7 @@ class Client extends EventEmitter {
   connect() {
     const makeSock = (sockname /*:string*/) => {
       // bunser will decode the watchman BSER protocol for us
-      const bunser = (this.bunser = new bser.BunserBuf());
+      const bunser = (this.bunser = new BunserBuf());
       // For each decoded line:
       bunser.on('value', obj => {
         // Figure out if this is a unliteral response or if it is the
@@ -219,7 +217,7 @@ class Client extends EventEmitter {
     };
 
     try {
-      proc = childProcess.spawn(this.watchmanBinaryPath, args, {
+      proc = spawn(this.watchmanBinaryPath, args, {
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });
@@ -392,4 +390,4 @@ function have_cap(vers /*:string */, name /*:string*/) {
   return false;
 }
 
-module.exports.Client = Client;
+export {Client};

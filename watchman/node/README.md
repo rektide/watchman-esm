@@ -4,6 +4,10 @@
 [Watchman](https://facebook.github.io/watchman/) file watching service from
 Facebook.
 
+As of version 3.0.0 this package is ESM only (`"type": "module"`).
+It requires Node.js >= 20.19; CommonJS consumers can still load it with
+`require()` thanks to `require(esm)` support in Node.js.
+
 Watchman provides file change notification services using very
 efficient recursive watches and also allows more advanced change matching and
 filesystem tree querying operations using

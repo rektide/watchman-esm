@@ -108,8 +108,8 @@ print res
 In _node_:
 
 ```js
-var watchman = require('fb-watchman');
-var client = new watchman.Client();
+import {Client} from 'fb-watchman';
+const client = new Client();
 client.capabilityCheck({optional:['a'], required:['term-match']},
     function (error, resp) {
         if (error) {

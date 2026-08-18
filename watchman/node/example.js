@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-var watchman = require('./index.js');
-var client = new watchman.Client();
+import {Client} from './index.js';
+const client = new Client();
 
 client.on('end', function() {
   // Called when the connection to watchman is terminated

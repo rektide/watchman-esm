@@ -13,9 +13,13 @@ $ npm install fb-watchman
 and to import it and create a client instance:
 
 ```js
-var watchman = require('fb-watchman');
-var client = new watchman.Client();
+import {Client} from 'fb-watchman';
+const client = new Client();
 ```
+
+`fb-watchman` 3.0.0 and later are ESM only. CommonJS consumers can still
+load them with `require()` on Node.js >= 20.19 via the `require(esm)`
+mechanism.
 
 This documentation assumes that you are using the latest available version of
 the `fb-watchman` package published to the npm repository.
@@ -31,8 +35,8 @@ The `capabilityCheck` method issues a [version](cmd/version.md) command to query
 the capabilities of the server.
 
 ```js
-var watchman = require('fb-watchman');
-var client = new watchman.Client();
+import {Client} from 'fb-watchman';
+const client = new Client();
 client.capabilityCheck({optional:[], required:['relative_root']},
   function (error, resp) {
     if (error) {
@@ -54,10 +58,10 @@ You can repeatedly ask to watch the same directory without error; watchman will
 re-use an existing watch.
 
 ```js
-var watchman = require('fb-watchman');
-var client = new watchman.Client();
+import {Client} from 'fb-watchman';
+const client = new Client();
 
-var dir_of_interest = "/some/path";
+const dir_of_interest = "/some/path";
 
 client.capabilityCheck({optional:[], required:['relative_root']},
   function (error, resp) {
@@ -146,8 +150,9 @@ function make_subscription(client, watch, relative_path) {
     if (resp.subscription !== 'mysubscription') return;
 
     resp.files.forEach(function (file) {
-      // convert Int64 instance to javascript integer
-      const mtime_ms = +file.mtime_ms;
+      // int64 fields decode as numbers when they fit exactly;
+      // larger values are returned as BigInt
+      const mtime_ms = file.mtime_ms;
 
       console.log('file changed: ' + file.name, mtime_ms);
     });

@@ -1,11 +1,19 @@
 {
   "name": "fb-watchman",
-  "version": "2.0.2",
+  "version": "3.0.0",
   "description": "Bindings for the Watchman file watching service",
+  "type": "module",
   "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
   "repository": {
     "type": "git",
-    "url": "git@github.com:facebook/watchman.git"
+    "url": "git@github.com:facebook/watchman"
   },
   "keywords": [
     "facebook",
@@ -20,7 +28,7 @@
     "glob",
     "utility"
   ],
-  "author": "Wez Furlong <wez@fb.com> (http://wezfurlong.org)",
+  "author": "Wez Furlong <wez@fb.com> (http://www.wezfurlong.org)",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/facebook/watchman/issues"
@@ -30,6 +38,6 @@
     "index.js"
   ],
   "dependencies": {
-    "bser": "2.1.1"
+    "bser": "^3.0.0"
   }
 }

@@ -94,6 +94,17 @@ class NodeTestCase(WatchmanTestCase.TempDirPerTestMixin, unittest.TestCase):
         # pyrefly: ignore [bad-argument-type]
         subprocess.check_call(install_args, cwd=bser_dir, env=env)
 
+        # ESM resolution ignores NODE_PATH, so make both packages
+        # resolvable through a node_modules directory for the
+        # `import ... from 'bser'` in the ESM fb-watchman module
+        node_modules = os.path.join(env["TMPDIR"], "node_modules")
+        os.makedirs(node_modules, exist_ok=True)
+        for pkg in ("fb-watchman", "bser"):
+            link = os.path.join(node_modules, pkg)
+            target = node_dir if pkg == "fb-watchman" else bser_dir
+            if not os.path.exists(link):
+                os.symlink(target, link)
+
         # pyrefly: ignore [unsupported-operation]
         env["TMP"] = env["TMPDIR"]
         # pyrefly: ignore [unsupported-operation]
